@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/edify_local_song"
+    android:layout_width="match_parent"
+    android:layout_height="56dp"
+    android:background="@drawable/edify_liked_song_outline"
+    android:descendantFocusability="beforeDescendants"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="8dp"
+    android:paddingEnd="12dp">
+
+    <ImageView
+        android:id="@+id/edify_local_thumbnail"
+        android:layout_width="72dp"
+        android:layout_height="40dp"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/edify_local_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/edify_local_artist"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/edify_music_home_secondary_text"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/edify_local_heart"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="@drawable/edify_library_heart_focus"
+        android:contentDescription="@string/edify_local_likes_remove"
+        android:focusable="true"
+        android:padding="9dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/edify_library_heart_state" />
+
+    <TextView
+        android:id="@+id/edify_local_duration"
+        android:layout_width="58dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:gravity="end"
+        android:maxLines="1"
+        android:textColor="@color/edify_music_home_secondary_text"
+        android:textSize="12sp" />
+</LinearLayout>

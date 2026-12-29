@@ -1,0 +1,11 @@
+<resources>
+    <style name="EdifySystemSplash" parent="EdifyLaunchBase">
+        <item name="android:windowSplashScreenBackground">@color/edify_launch_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/edify_launch_icon</item>
+    </style>
+    <!-- Both singleInstance tasks may receive their own starting window. -->
+    <style name="EdifyLaunchTheme" parent="EdifySystemSplash" />
+    <style name="EdifyBrowseWindow" parent="EdifyLaunchTheme">
+        <item name="android:windowBackground">@color/edify_launch_background</item>
+    </style>
+</resources>

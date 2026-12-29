@@ -1,0 +1,6 @@
+<resources>
+    <item type="id" name="edify_header_band" />
+    <item type="id" name="edify_settings_utility" />
+    <item type="id" name="edify_now_playing" />
+    <string name="edify_now_playing_description">Return to Now Playing: %1$s %2$s</string>
+</resources>

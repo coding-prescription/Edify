@@ -1,0 +1,8 @@
+<resources>
+    <color name="edify_glass_focus">#ECD3A7</color>
+    <color name="edify_glass_focus_inner">#F7E6C8</color>
+    <color name="edify_glass_surface">#202631</color>
+    <color name="edify_glass_surface_focused">#333D4C</color>
+    <color name="edify_glass_border">#35FFFFFF</color>
+    <color name="edify_glass_secondary">#BAC4D2</color>
+</resources>

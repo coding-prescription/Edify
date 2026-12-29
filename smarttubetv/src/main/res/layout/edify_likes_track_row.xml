@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.EdifyLikesTrackRow
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/edify_local_song"
+    android:layout_width="match_parent"
+    android:layout_height="70dp"
+    android:descendantFocusability="beforeDescendants"
+    android:focusable="true"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="17dp"
+    android:paddingEnd="17dp"
+    android:paddingTop="7dp"
+    android:paddingBottom="7dp">
+
+    <ImageView
+        android:id="@+id/edify_local_thumbnail"
+        android:layout_width="64dp"
+        android:layout_height="36dp"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:background="@drawable/edify_likes_thumbnail"
+        android:clipToOutline="true" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="6dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/edify_local_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/edify_local_artist"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/edify_glass_secondary"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/edify_local_heart"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="@drawable/edify_library_heart_focus"
+        android:contentDescription="@string/edify_local_likes_remove"
+        android:focusable="true"
+        android:padding="9dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/edify_library_heart_state" />
+
+    <FrameLayout
+        android:layout_width="21dp"
+        android:layout_height="match_parent">
+        <com.liskovsoft.smartyoutubetv2.tv.ui.common.EdifyWaveform
+            android:id="@+id/edify_likes_playing"
+            android:layout_width="14dp"
+            android:layout_height="16dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/edify_likes_current_track"
+            android:visibility="invisible" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/edify_local_duration"
+        android:layout_width="48dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:gravity="end"
+        android:maxLines="1"
+        android:textColor="@color/edify_glass_secondary"
+        android:textSize="12sp" />
+</com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.EdifyLikesTrackRow>

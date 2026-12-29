@@ -1,0 +1,20 @@
+<resources>
+    <string name="edify_gallery_heading">Playlists</string>
+    <string name="edify_gallery_modify">Modify</string>
+    <string name="edify_gallery_modify_on">Modify playlists, active</string>
+    <string name="edify_gallery_modify_off">Modify playlists, inactive</string>
+    <string name="edify_gallery_remove">Remove</string>
+    <string name="edify_gallery_rename">Rename</string>
+    <string name="edify_gallery_create_card">Create Playlist</string>
+    <string name="edify_gallery_hold_description">%1$s. Hold OK to play. Menu, or hold OK on Sort by, for options.</string>
+    <string name="edify_gallery_loaded_count">%1$s loaded</string>
+    <string name="edify_gallery_created_by_you">Created by you</string>
+    <plurals name="edify_gallery_playlist_count">
+        <item quantity="one">%d playlist</item>
+        <item quantity="other">%d playlists</item>
+    </plurals>
+    <plurals name="edify_gallery_track_count">
+        <item quantity="one">%d track</item>
+        <item quantity="other">%d tracks</item>
+    </plurals>
+</resources>

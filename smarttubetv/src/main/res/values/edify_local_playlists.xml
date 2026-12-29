@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="edify_playlist_tracks_grid" />
+    <dimen name="edify_playlist_zoom_clearance">12dp</dimen>
+    <dimen name="edify_playlist_card_label_allowance">48dp</dimen>
+    <dimen name="edify_playlist_dock_gap">10dp</dimen>
+    <dimen name="edify_settings_dock_gap">34dp</dimen>
+    <dimen name="edify_local_playlist_extra_track_spacing">20dp</dimen>
+</resources>

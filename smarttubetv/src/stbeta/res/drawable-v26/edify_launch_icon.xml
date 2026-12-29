@@ -1,0 +1,4 @@
+<!-- Android may rasterize a 162dp foreground before scaling it to 288dp.
+     Inset by 5/18 per edge so the square occupies 128dp of the final slot. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@mipmap/edify_launcher_icon" android:inset="27.78%" />

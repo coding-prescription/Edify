@@ -1,0 +1,29 @@
+<resources>
+    <string name="edify_animated_background">Animated Background</string>
+    <string name="edify_vinyl_context">Now Playing Context</string>
+    <string name="edify_vinyl_seek">Seek</string>
+    <string name="edify_vinyl_shuffle">Shuffle</string>
+    <string name="edify_vinyl_repeat">Repeat</string>
+    <string name="edify_vinyl_previous">Previous</string>
+    <string name="edify_vinyl_next">Next</string>
+    <string name="edify_vinyl_play">Play</string>
+    <string name="edify_vinyl_pause">Pause</string>
+    <string name="edify_vinyl_favorite">Add to Liked Songs</string>
+    <string name="edify_vinyl_unfavorite">Remove from Liked Songs</string>
+    <string name="edify_vinyl_save">Save</string>
+    <string name="edify_vinyl_speed">Speed</string>
+    <string name="edify_vinyl_speed_value">Speed · %1$.2f×</string>
+    <string name="edify_vinyl_up_next">Up Next</string>
+    <string name="edify_vinyl_about">About the Artist</string>
+    <string name="edify_vinyl_comments">Comments</string>
+    <string name="edify_vinyl_comments_loading">Loading comments…</string>
+    <string name="edify_vinyl_comments_unavailable">Comments unavailable</string>
+    <string name="edify_vinyl_comment_liked">Liked by you</string>
+    <string name="edify_vinyl_comment_sign_in">Sign in to like a comment</string>
+    <string name="edify_vinyl_comment_like_failed">Could not confirm the comment like</string>
+    <string name="edify_vinyl_speed_locked">Speed locked at 1×. Hold OK to unlock.</string>
+    <string name="edify_background_off">Animated Background · Off</string>
+    <string name="edify_background_on">Animated Background · On</string>
+    <string name="edify_show_lyrics">Show Lyrics</string>
+    <string name="edify_hide_lyrics">Hide Lyrics</string>
+</resources>

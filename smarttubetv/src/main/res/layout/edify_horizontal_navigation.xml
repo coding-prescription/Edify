@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/edify_horizontal_navigation"
+    android:layout_width="match_parent"
+    android:layout_height="44dp"
+    android:layout_gravity="top|center_horizontal"
+    android:fillViewport="true"
+    android:focusable="false"
+    android:paddingStart="4dp"
+    android:paddingEnd="4dp"
+    android:clipToPadding="false"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:id="@+id/edify_navigation_tabs"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center_horizontal"
+        android:orientation="horizontal" />
+</HorizontalScrollView>

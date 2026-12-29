@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src https://www.tiktok.com/player/v1/; base-uri 'none'; form-action 'none'">
+<style>
+html,body,iframe { margin:0; width:100%; height:100%; border:0; background:#141019; overflow:hidden; }
+</style>
+<body>
+<template><iframe title="TikTok video player" tabindex="0" allow="autoplay"
+  sandbox="allow-scripts allow-same-origin allow-presentation"></iframe></template>
+<script>
+'use strict';
+const origin = 'https://www.tiktok.com';
+const frame = document.querySelector('template').content.firstElementChild;
+const post = 'POST_ID';
+const counters = Object.create(null);
+function count(bucket) {
+  const total = counters[bucket] = (counters[bucket] || 0) + 1;
+  if ((total & (total - 1)) === 0) report('bridgeCounter', {bucket, count: total});
+}
+function report(type, value) {
+  EdifyTikTok.postMessage(JSON.stringify({post, type, value}));
+}
+window.addEventListener('message', ({origin: sender, source, data}) => {
+  if (sender !== origin) return count('origin');
+  if (source !== frame.contentWindow || !source) return count('source');
+  if (!data || data['x-tiktok-player'] !== true) return count('marker');
+  const {type, value} = data;
+  let payload;
+  switch (type) {
+    case 'onPlayerReady': payload = null; break;
+    case 'onStateChange':
+      if (!Number.isInteger(value) || value < -1 || value > 3) return count('payload');
+      payload = value; break;
+    case 'onCurrentTime':
+      if (!value || !Number.isFinite(value.currentTime) || !Number.isFinite(value.duration) ||
+          value.currentTime < 0 || value.duration <= 0 || value.duration > 86400 ||
+          value.currentTime > value.duration + 1) return count('payload');
+      payload = {currentTime: value.currentTime, duration: value.duration}; break;
+    case 'onPlayerError':
+      if (!value || !Number.isInteger(value.errorCode)) return count('payload');
+      payload = {
+        errorCode: value.errorCode,
+        errorType: ['INVALID_VIDEO', 'SERVER_ERROR', 'PLAYBACK_ERROR', 'AUTOPLAY_ERROR'].includes(value.errorType)
+          ? value.errorType : typeof value.errorType === 'string' ? 'unrecognized' : null
+      }; break;
+    case 'onError':
+      if (!Number.isInteger(value)) return count('payload');
+      payload = value; break;
+    case 'onMute':
+    case 'onVolumeChange':
+    case 'onImageChange': return count('ignored');
+    default: return count('unknown');
+  }
+  report(type, payload);
+});
+window.command = (type, value) => {
+  if (type !== 'play' && type !== 'pause' &&
+      !(type === 'seekTo' && Number.isFinite(value) && value >= 0 && value <= 86400)) return false;
+  if (!frame.contentWindow) return false;
+  frame.contentWindow.postMessage({'x-tiktok-player': true, type, value}, origin);
+  return true;
+};
+frame.addEventListener('load', () => report('iframeLoaded', null));
+report('wrapperReady', null);
+frame.src = origin + '/player/v1/' + post
+  + '?controls=1&play_button=1&progress_bar=0&volume_control=0&fullscreen_button=0'
+  + '&timestamp=0&description=0&music_info=0&closed_caption=0&native_context_menu=0'
+  + '&rel=0&loop=0&autoplay=0&force_muted=0';
+report('iframeUrl', frame.src);
+document.body.appendChild(frame);
+</script>

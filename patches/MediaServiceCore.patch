@@ -1,0 +1,390 @@
+diff --git a/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/CommentsService.java b/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/CommentsService.java
+index 42474774..f9cdb209 100644
+--- a/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/CommentsService.java
++++ b/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/CommentsService.java
+@@ -3,0 +4 @@ import com.liskovsoft.mediaserviceinterfaces.data.CommentGroup;
++import com.liskovsoft.mediaserviceinterfaces.data.CommentItem;
+@@ -7,0 +9,8 @@ public interface CommentsService {
++    default Observable<CommentItem> likeCommentObserve(String key, String commentId, int accountId) {
++        return setCommentLikeObserve(key, commentId, accountId, true);
++    }
++
++    default Observable<CommentItem> setCommentLikeObserve(String key, String commentId, int accountId, boolean liked) {
++        return Observable.error(new UnsupportedOperationException("Explicit comment likes are unavailable"));
++    }
++
+diff --git a/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/ContentService.java b/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/ContentService.java
+index 490fd9cc..28d64674 100644
+--- a/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/ContentService.java
++++ b/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/ContentService.java
+@@ -31,0 +32,2 @@ public interface ContentService {
++    /** Follows only a forward playlist cursor. */
++    default MediaGroup continuePlaylistGroup(MediaGroup mediaGroup) { return null; }
+diff --git a/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/data/CommentItem.java b/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/data/CommentItem.java
+index 3b59643d..1472d036 100644
+--- a/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/data/CommentItem.java
++++ b/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/data/CommentItem.java
+@@ -19,0 +20,2 @@ public interface CommentItem {
++    default Boolean getPersonalLikeState() { return isLiked() ? Boolean.TRUE : null; }
++    @Nullable
+diff --git a/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/data/MediaGroup.java b/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/data/MediaGroup.java
+index b62ddc02..20df9cda 100644
+--- a/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/data/MediaGroup.java
++++ b/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/data/MediaGroup.java
+@@ -40,0 +41,3 @@ public interface MediaGroup {
++    /** A verified forward cursor, excluding reload and radio cursors. */
++    default String getForwardPageKey() { return null; }
++    default boolean hasReloadContinuation() { return false; }
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/PoTokenErrorDiagnostics.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/PoTokenErrorDiagnostics.kt
+new file mode 100644
+index 00000000..e1a51264
+--- /dev/null
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/PoTokenErrorDiagnostics.kt
+@@ -0,0 +1,24 @@
++package com.liskovsoft.youtubeapi.app.potokennp2
++
++import android.os.SystemClock
++import android.util.Log
++
++internal object PoTokenErrorDiagnostics {
++    private var nextWebLogMs = 0L
++    private var nextTvLogMs = 0L
++
++    @Synchronized
++    fun log(isTv: Boolean, stage: String, error: Throwable? = null) {
++        val now = SystemClock.elapsedRealtime()
++        if (now < if (isTv) nextTvLogMs else nextWebLogMs) {
++            return
++        }
++        if (isTv) {
++            nextTvLogMs = now + 2_000L
++        } else {
++            nextWebLogMs = now + 2_000L
++        }
++        val client = if (isTv) "tv" else "web"
++        Log.w("EDIFY_AUDIO", "poTokenError client=$client stage=$stage cause=${error?.javaClass?.simpleName}")
++    }
++}
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/TvPoTokenProvider.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/TvPoTokenProvider.kt
+index bb3945e6..e3dc5018 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/TvPoTokenProvider.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/TvPoTokenProvider.kt
+@@ -42 +42 @@ internal object TvPoTokenProvider {
+-            Log.e(TAG, "Could not obtain TV poToken", e)
++            PoTokenErrorDiagnostics.log(true, "generation", e)
+@@ -76 +76 @@ internal object TvPoTokenProvider {
+-            Log.e(TAG, "tv_config doesn't contain the BotGuard request key")
++            PoTokenErrorDiagnostics.log(true, "missingRequestKey")
+@@ -90 +90 @@ internal object TvPoTokenProvider {
+-            Log.e(TAG, "The /tv page doesn't contain the living room token id or the visitor data")
++            PoTokenErrorDiagnostics.log(true, "missingSessionData")
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/WebPoTokenProvider.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/WebPoTokenProvider.kt
+index 2b75a681..e5ab3755 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/WebPoTokenProvider.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/WebPoTokenProvider.kt
+@@ -5 +4,0 @@ import com.liskovsoft.sharedutils.helpers.DeviceHelpers
+-import com.liskovsoft.sharedutils.mylogger.Log
+@@ -15 +13,0 @@ internal object WebPoTokenProvider {
+-    val TAG = WebPoTokenProvider::class.simpleName
+@@ -36,0 +35 @@ internal object WebPoTokenProvider {
++            PoTokenErrorDiagnostics.log(false, "generation", e.cause ?: e)
+@@ -40 +38,0 @@ internal object WebPoTokenProvider {
+-                    Log.e(TAG, "Could not obtain poToken because WebView is broken", e)
+@@ -52 +50 @@ internal object WebPoTokenProvider {
+-            Log.e(TAG, "Could not obtain poToken because of a missing platform API", e)
++            PoTokenErrorDiagnostics.log(false, "platformApi", e)
+@@ -88,0 +87 @@ internal object WebPoTokenProvider {
++                                PoTokenErrorDiagnostics.log(false, "generatorInit", e)
+@@ -131 +130 @@ internal object WebPoTokenProvider {
+-                Log.e(TAG, "Failed to obtain poToken, retrying", throwable)
++                PoTokenErrorDiagnostics.log(false, "mintRetry", throwable)
+@@ -136,6 +134,0 @@ internal object WebPoTokenProvider {
+-        Log.d(
+-            TAG,
+-            "poToken for $videoId: playerPot=$playerPot, " +
+-                    "streamingPot=$streamingPot, visitor_data=$visitorData"
+-        )
+-
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenV8.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenV8.kt
+index b98c7ff5..c2024c1c 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenV8.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenV8.kt
+@@ -191 +190,0 @@ internal class PoTokenV8 private constructor(
+-        Log.d(TAG, "botguardResponse: $botguardResponse")
+@@ -198 +196,0 @@ internal class PoTokenV8 private constructor(
+-        Log.d(TAG, "GenerateIT response: $responseBody")
+@@ -216 +213,0 @@ internal class PoTokenV8 private constructor(
+-        Log.d(TAG, "generatePoToken() called with identifier $identifier")
+@@ -263 +259,0 @@ internal class PoTokenV8 private constructor(
+-        Log.d(TAG, "Generated poToken (before decoding): identifier=$identifier poTokenU8=$poTokenU8")
+@@ -266 +261,0 @@ internal class PoTokenV8 private constructor(
+-        Log.d(TAG, "Generated poToken: identifier=$identifier poToken=$poToken")
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView.kt
+index 7c63bee9..aafb8ebf 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView.kt
+@@ -162 +161,0 @@ internal class PoTokenWebView private constructor(
+-        Log.d(TAG, "botguardResponse: $botguardResponse")
+@@ -169 +167,0 @@ internal class PoTokenWebView private constructor(
+-        Log.d(TAG, "GenerateIT response: $responseBody")
+@@ -194 +191,0 @@ internal class PoTokenWebView private constructor(
+-        Log.d(TAG, "generatePoToken() called with identifier $identifier")
+@@ -248 +244,0 @@ internal class PoTokenWebView private constructor(
+-        Log.d(TAG, "Generated poToken (before decoding): identifier=$identifier poTokenU8=$poTokenU8")
+@@ -251 +246,0 @@ internal class PoTokenWebView private constructor(
+-        Log.d(TAG, "Generated poToken: identifier=$identifier poToken=$poToken")
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView2.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView2.kt
+index f0da7642..cab123f7 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView2.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView2.kt
+@@ -181 +180,0 @@ internal class PoTokenWebView2 private constructor(
+-        Log.d(TAG, "botguardResponse: $botguardResponse")
+@@ -188 +186,0 @@ internal class PoTokenWebView2 private constructor(
+-        Log.d(TAG, "GenerateIT response: $responseBody")
+@@ -220 +217,0 @@ internal class PoTokenWebView2 private constructor(
+-        Log.d(TAG, "generatePoToken() called with identifier $identifier")
+@@ -274 +270,0 @@ internal class PoTokenWebView2 private constructor(
+-        Log.d(TAG, "Generated poToken (before decoding): identifier=$identifier poTokenU8=$poTokenU8")
+@@ -277 +272,0 @@ internal class PoTokenWebView2 private constructor(
+-        Log.d(TAG, "Generated poToken: identifier=$identifier poToken=$poToken")
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView3.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView3.kt
+index a0f50a11..3377860b 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView3.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView3.kt
+@@ -184 +183,0 @@ internal class PoTokenWebView3 private constructor(
+-        Log.d(TAG, "botguardResponse: $botguardResponse")
+@@ -191 +189,0 @@ internal class PoTokenWebView3 private constructor(
+-        Log.d(TAG, "GenerateIT response: $responseBody")
+@@ -225 +222,0 @@ internal class PoTokenWebView3 private constructor(
+-        Log.d(TAG, "generatePoToken() called with identifier $identifier")
+@@ -279 +275,0 @@ internal class PoTokenWebView3 private constructor(
+-        Log.d(TAG, "Generated poToken (before decoding): identifier=$identifier poTokenU8=$poTokenU8")
+@@ -282 +277,0 @@ internal class PoTokenWebView3 private constructor(
+-        Log.d(TAG, "Generated poToken: identifier=$identifier poToken=$poToken")
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView4.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView4.kt
+index 7e0ee601..fc5d1327 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView4.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/PoTokenWebView4.kt
+@@ -262 +261,0 @@ internal class PoTokenWebView4 private constructor(
+-        Log.d(TAG, "botguardResponse: $botguardResponse")
+@@ -273 +271,0 @@ internal class PoTokenWebView4 private constructor(
+-        Log.d(TAG, "GenerateIT response: $responseBody")
+@@ -307 +304,0 @@ internal class PoTokenWebView4 private constructor(
+-        Log.d(TAG, "generatePoToken() called with identifier $identifier")
+@@ -361 +357,0 @@ internal class PoTokenWebView4 private constructor(
+-        Log.d(TAG, "Generated poToken (before decoding): identifier=$identifier poTokenU8=$poTokenU8")
+@@ -364 +359,0 @@ internal class PoTokenWebView4 private constructor(
+-        Log.d(TAG, "Generated poToken: identifier=$identifier poToken=$poToken")
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/TvPoTokenWebView4.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/TvPoTokenWebView4.kt
+index eb448c6c..3883c961 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/TvPoTokenWebView4.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/app/potokennp2/generators/TvPoTokenWebView4.kt
+@@ -266 +265,0 @@ internal class TvPoTokenWebView4 private constructor(
+-        Log.d(TAG, "botguardResponse: $botguardResponse")
+@@ -277 +275,0 @@ internal class TvPoTokenWebView4 private constructor(
+-        Log.d(TAG, "GenerateIT response: $responseBody")
+@@ -311 +308,0 @@ internal class TvPoTokenWebView4 private constructor(
+-        Log.d(TAG, "generatePoToken() called with identifier $identifier")
+@@ -365 +361,0 @@ internal class TvPoTokenWebView4 private constructor(
+-        Log.d(TAG, "Generated poToken (before decoding): identifier=$identifier poTokenU8=$poTokenU8")
+@@ -368 +363,0 @@ internal class TvPoTokenWebView4 private constructor(
+-        Log.d(TAG, "Generated poToken: identifier=$identifier poToken=$poToken")
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/comments/CommentsServiceInt.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/comments/CommentsServiceInt.kt
+index 529f1a89..8cba2c7a 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/comments/CommentsServiceInt.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/comments/CommentsServiceInt.kt
+@@ -3,0 +4,4 @@ import com.liskovsoft.mediaserviceinterfaces.data.CommentGroup
++import com.liskovsoft.mediaserviceinterfaces.data.CommentItem
++import com.liskovsoft.youtubeapi.comments.gen.CommentItemWrapper
++import com.liskovsoft.youtubeapi.comments.impl.CommentItemImpl
++import com.liskovsoft.youtubeapi.service.YouTubeSignInService
+@@ -18,0 +23,19 @@ internal object CommentsServiceInt {
++    fun setCommentLike(key: String, commentId: String, accountId: Int, liked: Boolean): CommentItem {
++        val signIn = YouTubeSignInService.instance()
++        check(signIn.selectedAccount?.id == accountId)
++        signIn.checkAuth()
++        check(signIn.selectedAccount?.id == accountId)
++        val selected = checkNotNull(getCommentsResult(key)?.getActiveCommentItem())
++        check(selected.commentId == commentId)
++        val previous = checkNotNull(selected.isLiked)
++        if (previous == liked) return CommentItemImpl(CommentItemWrapper(null, selected))
++
++        val params = checkNotNull(if (liked) selected.getLikeParams() else selected.getUnLikeParams())
++        check(signIn.selectedAccount?.id == accountId)
++        RetrofitHelper.getWithErrors(mApi.commentAction(CommentsApiParams.getActionQuery(params)))
++        val confirmed = checkNotNull(getCommentsResult(key)?.getActiveCommentItem())
++        check(signIn.selectedAccount?.id == accountId)
++        check(confirmed.commentId == commentId && confirmed.isLiked == liked)
++        return CommentItemImpl(CommentItemWrapper(null, confirmed))
++    }
++
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/comments/impl/CommentItemImpl.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/comments/impl/CommentItemImpl.kt
+index 50b5fc66..c5e6b9d0 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/comments/impl/CommentItemImpl.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/comments/impl/CommentItemImpl.kt
+@@ -13 +13 @@ internal data class CommentItemImpl(val commentItemWrapper: CommentItemWrapper):
+-        commentItemWrapper.commentThreadRenderer?.comment?.commentRenderer
++        commentItemWrapper.commentThreadRenderer?.comment?.commentRenderer ?: commentItemWrapper.commentRenderer
+@@ -46,0 +47 @@ internal data class CommentItemImpl(val commentItemWrapper: CommentItemWrapper):
++    override fun getPersonalLikeState(): Boolean? = commentRenderer?.isLiked
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/models/impl/mediagroup/SuggestionsGroup.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/models/impl/mediagroup/SuggestionsGroup.kt
+index 4a287839..86196440 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/models/impl/mediagroup/SuggestionsGroup.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/models/impl/mediagroup/SuggestionsGroup.kt
+@@ -25,0 +26,10 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer): MediaGroup {
++    private var forwardKeyOverride: String? = null
++    private var reloadKeyOverride: String? = null
++
++    override fun getForwardPageKey(): String? =
++        forwardKeyOverride ?: shelf.getForwardContinuationToken()
++
++    override fun hasReloadContinuation(): Boolean {
++        val reload = reloadKeyOverride ?: shelf.getReloadContinuationToken()
++        return reload != null && (nextPageKey == null || nextPageKey == reload)
++    }
+@@ -108,0 +119,2 @@ internal data class SuggestionsGroup(val shelf: ShelfRenderer): MediaGroup {
++            newGroup.forwardKeyOverride = continuation.getForwardContinuationToken()
++            newGroup.reloadKeyOverride = continuation.getReloadContinuationToken()
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/models/items/MusicItem.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/models/items/MusicItem.java
+index 02422a4c..b4e5dc69 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/models/items/MusicItem.java
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/common/models/items/MusicItem.java
+@@ -76 +76 @@ public class MusicItem {
+-        return mViewsAndPublished.split(YouTubeHelper.TEXT_DELIM)[0];
++        return mViewsAndPublished.split(YouTubeHelper.TEXT_DELIM, 2)[0];
+@@ -88 +88 @@ public class MusicItem {
+-        return mViewsAndPublished.split(YouTubeHelper.TEXT_DELIM)[1];
++        return mViewsAndPublished.split(YouTubeHelper.TEXT_DELIM, 2)[1];
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/next/v2/WatchNextService.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/next/v2/WatchNextService.kt
+index 480eda28..271a2586 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/next/v2/WatchNextService.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/next/v2/WatchNextService.kt
+@@ -61,0 +62,2 @@ internal open class WatchNextService {
++        return continueGroup(mediaGroup, nextKey)
++    }
+@@ -62,0 +65 @@ internal open class WatchNextService {
++    fun continueGroup(mediaGroup: MediaGroup?, nextKey: String): MediaGroup? {
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/next/v2/gen/WatchNextHelper.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/next/v2/gen/WatchNextHelper.kt
+index 7692924b..fbe82070 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/next/v2/gen/WatchNextHelper.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/next/v2/gen/WatchNextHelper.kt
+@@ -67,0 +68,11 @@ internal fun WatchNextResultContinuation.getContinuationToken(): String? = getGr
++internal fun WatchNextResultContinuation.getForwardContinuationToken(): String? =
++    playlistContinuationLists().firstNotNullOfOrNull { it.getForwardContinuationToken() }
++internal fun WatchNextResultContinuation.getReloadContinuationToken(): String? =
++    playlistContinuationLists().firstNotNullOfOrNull { it.getReloadContinuationToken() }
++private fun WatchNextResultContinuation.playlistContinuationLists(): List<List<ContinuationItem?>> {
++    val section = getSectionContinuation()
++    val shelf = section?.getShelves()?.firstOrNull()
++    return listOfNotNull(getGridContinuation()?.continuations, section?.continuations,
++        shelf?.shelfRenderer?.playlistContinuations(), shelf?.gridRenderer?.continuations,
++        shelf?.playlistVideoListRenderer?.continuations)
++}
+@@ -133,0 +145,4 @@ internal fun ShelfRenderer.getContinuationToken() = content?.horizontalListRende
++private fun ShelfRenderer.playlistContinuations() =
++    content?.horizontalListRenderer?.continuations ?: content?.gridRenderer?.continuations
++internal fun ShelfRenderer.getForwardContinuationToken() = playlistContinuations()?.getForwardContinuationToken()
++internal fun ShelfRenderer.getReloadContinuationToken() = playlistContinuations()?.getReloadContinuationToken()
+@@ -184,0 +200,4 @@ internal fun List<ContinuationItem?>.getContinuationToken(): String? = firstNotN
++private fun List<ContinuationItem?>.getForwardContinuationToken(): String? =
++    firstNotNullOfOrNull { it?.nextContinuationData?.continuation?.takeIf(String::isNotEmpty) }
++private fun List<ContinuationItem?>.getReloadContinuationToken(): String? =
++    firstNotNullOfOrNull { it?.reloadContinuationData?.continuation?.takeIf(String::isNotEmpty) }
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeCommentsService.kt b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeCommentsService.kt
+index 708c5996..2bcd0b26 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeCommentsService.kt
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeCommentsService.kt
+@@ -4,0 +5 @@ import com.liskovsoft.mediaserviceinterfaces.data.CommentGroup
++import com.liskovsoft.mediaserviceinterfaces.data.CommentItem
+@@ -25,0 +27,4 @@ internal object YouTubeCommentsService: CommentsService {
++    override fun setCommentLikeObserve(key: String, commentId: String, accountId: Int, liked: Boolean): Observable<CommentItem> {
++        return RxHelper.fromCallable { CommentsServiceInt.setCommentLike(key, commentId, accountId, liked) }
++    }
++
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeContentService.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeContentService.java
+index e6061e23..1824e044 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeContentService.java
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeContentService.java
+@@ -527,0 +528,9 @@ class YouTubeContentService implements ContentService {
++    @Override
++    public MediaGroup continuePlaylistGroup(MediaGroup mediaGroup) {
++        if (!(mediaGroup instanceof SuggestionsGroup) || mediaGroup.getForwardPageKey() == null) {
++            return null;
++        }
++        checkSigned();
++        return getWatchNextService().continueGroup(mediaGroup, mediaGroup.getForwardPageKey());
++    }
++
+diff --git a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/data/YouTubeMediaItem.java b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/data/YouTubeMediaItem.java
+index 6ca29d28..1d479a8a 100644
+--- a/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/data/YouTubeMediaItem.java
++++ b/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/data/YouTubeMediaItem.java
+@@ -38,0 +39,2 @@ public class YouTubeMediaItem implements MediaItem {
++    private CharSequence mCardViewCountText;
++    private String mCardPublicationAge;
+@@ -118,0 +121,2 @@ public class YouTubeMediaItem implements MediaItem {
++        video.mCardPublicationAge = item.getPublishedTime();
++        video.mCardViewCountText = item.getViewCountText();
+@@ -156,0 +161,2 @@ public class YouTubeMediaItem implements MediaItem {
++        video.mCardPublicationAge = item.getPublishedDate();
++        video.mCardViewCountText = item.getShortViewCountText() != null ? item.getShortViewCountText() : item.getViewCountText();
+@@ -188,0 +195,2 @@ public class YouTubeMediaItem implements MediaItem {
++        video.mCardViewCountText = item.getViewCountText();
++        video.mCardPublicationAge = item.getPublishedText();
+@@ -684,0 +693,8 @@ public class YouTubeMediaItem implements MediaItem {
++    public CharSequence getCardViewCountText() {
++        return mCardViewCountText;
++    }
++
++    public String getCardPublicationAge() {
++        return mCardPublicationAge;
++    }
++
+diff --git a/youtubeapi/src/test/java/com/liskovsoft/youtubeapi/next/v2/PlaylistContinuationFixtureTest.kt b/youtubeapi/src/test/java/com/liskovsoft/youtubeapi/next/v2/PlaylistContinuationFixtureTest.kt
+new file mode 100644
+index 00000000..1ff76576
+--- /dev/null
++++ b/youtubeapi/src/test/java/com/liskovsoft/youtubeapi/next/v2/PlaylistContinuationFixtureTest.kt
+@@ -0,0 +1,42 @@
++package com.liskovsoft.youtubeapi.next.v2
++
++import com.google.gson.Gson
++import com.liskovsoft.youtubeapi.next.v2.gen.WatchNextResult
++import com.liskovsoft.youtubeapi.next.v2.impl.MediaItemMetadataImpl
++import org.junit.Assert.*
++import org.junit.Test
++
++class PlaylistContinuationFixtureTest {
++    @Test
++    fun completePlaylistHasReloadButNoForwardCursor() {
++        val metadata = read("next_2024.02.08.json")
++        val info = checkNotNull(metadata.playlistInfo)
++        val row = playlistRow(metadata)
++
++        assertEquals(10, info.size)
++        assertEquals(info.size, row.mediaItems?.size)
++        assertNotNull(row.nextPageKey)
++        assertTrue(row.hasReloadContinuation())
++        assertNull(row.forwardPageKey)
++    }
++
++    @Test
++    fun partialPlaylistHasForwardCursor() {
++        val metadata = read("no_suggestions6.json")
++        val info = checkNotNull(metadata.playlistInfo)
++        val row = playlistRow(metadata)
++
++        assertEquals(152, info.size)
++        assertEquals(17, row.mediaItems?.size)
++        assertNotNull(row.forwardPageKey)
++    }
++
++    private fun playlistRow(metadata: MediaItemMetadataImpl) = checkNotNull(metadata.suggestions)
++        .filterNotNull().first { it.mediaItems?.firstOrNull()?.playlistId == metadata.playlistInfo?.playlistId }
++
++    private fun read(name: String): MediaItemMetadataImpl {
++        val stream = checkNotNull(javaClass.getResourceAsStream("/next/v2/" + name))
++        val result = stream.bufferedReader().use { Gson().fromJson(it, WatchNextResult::class.java) }
++        return MediaItemMetadataImpl(result)
++    }
++}

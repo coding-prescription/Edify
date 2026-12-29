@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="edify_navigation_header_gap">6dp</dimen>
+    <dimen name="edify_navigation_content_gap">20dp</dimen>
+    <string name="edify_navigation_more">More</string>
+</resources>

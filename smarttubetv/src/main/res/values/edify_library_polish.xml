@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="edify_hide_wall_clock">false</bool>
+    <color name="edify_library_focus">#B26EF9</color>
+    <color name="edify_library_heart">#AA5FF9</color>
+    <color name="edify_library_heart_focus">#5A15E5</color>
+</resources>

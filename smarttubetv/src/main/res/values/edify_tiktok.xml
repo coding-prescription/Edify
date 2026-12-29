@@ -1,0 +1,9 @@
+<resources>
+    <string name="edify_tiktok_tab">TikToks</string>
+    <string name="edify_tiktok_replace_playlists">Replace with Playlists</string>
+    <string name="edify_tiktok_replace_tiktoks">Replace with TikToks</string>
+    <string name="edify_tiktok_open_inbox">Open TikTok inbox</string>
+    <string name="edify_tiktok_share_setup">Share Setup</string>
+    <string name="edify_tiktok_remove_title">Remove TikTok?</string>
+    <string name="edify_tiktok_remove">Remove</string>
+</resources>

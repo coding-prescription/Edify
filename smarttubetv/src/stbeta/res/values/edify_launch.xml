@@ -1,0 +1,13 @@
+<resources>
+    <color name="edify_launch_background">#111827</color>
+    <style name="EdifyLaunchBase" parent="App.Theme.Edify.Browse">
+        <item name="android:windowIsTranslucent">false</item>
+        <item name="android:windowDisablePreview">false</item>
+        <item name="android:windowBackground">@drawable/edify_launch</item>
+    </style>
+    <style name="EdifyLaunchTheme" parent="EdifyLaunchBase" />
+    <style name="EdifyBrowseWindow" parent="App.Theme.Edify.Browse">
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowBackground">@color/edify_launch_background</item>
+    </style>
+</resources>

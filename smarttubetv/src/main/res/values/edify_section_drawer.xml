@@ -1,0 +1,15 @@
+<resources>
+    <style name="EdifySectionSlide">
+        <item name="android:windowEnterAnimation">@anim/edify_section_enter</item>
+        <item name="android:windowExitAnimation">@anim/edify_section_exit</item>
+    </style>
+    <plurals name="edify_section_actions">
+        <item quantity="one">Section Controls · %d action</item>
+        <item quantity="other">Section Controls · %d actions</item>
+    </plurals>
+    <string name="edify_return_video">Return to Video</string>
+    <string name="edify_section_sync">Sync</string>
+    <string name="edify_section_left">Move Section Left</string>
+    <string name="edify_section_right">Move Section Right</string>
+    <string name="edify_section_refresh">Refresh Section</string>
+</resources>

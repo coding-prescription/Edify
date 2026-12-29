@@ -1,0 +1,9 @@
+<resources>
+    <integer-array name="edify_browse_gradient_colors">
+        <item>0xFF090E17</item>
+        <item>0xFF111827</item>
+        <item>0x82364C78</item>
+        <item>0x644A3869</item>
+        <item>0x59906B48</item>
+    </integer-array>
+</resources>

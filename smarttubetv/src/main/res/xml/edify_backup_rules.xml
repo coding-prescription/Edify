@@ -1,0 +1,3 @@
+<full-backup-content>
+    <exclude domain="sharedpref" path="edify_tiktok_share.xml" />
+</full-backup-content>

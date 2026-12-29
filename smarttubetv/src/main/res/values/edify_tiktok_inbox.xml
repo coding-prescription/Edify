@@ -1,0 +1,6 @@
+<resources>
+    <plurals name="edify_tiktok_received_count">
+        <item quantity="one">%d video received</item>
+        <item quantity="other">%d videos received</item>
+    </plurals>
+</resources>

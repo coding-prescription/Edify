@@ -1,0 +1,11 @@
+<resources>
+    <item name="edify_recent_search_shelf" type="id" />
+    <string name="edify_recent_search_heading">Recent searches</string>
+    <string name="edify_recent_search_empty">Videos you select from Search appear here.</string>
+    <string name="edify_recent_search_clear">Clear recent searches</string>
+    <string name="edify_recent_search_confirm">Clear recent searches?</string>
+    <string name="edify_recent_search_error">Couldn’t access recent searches.</string>
+    <string name="edify_recent_confirm_clear">Clear</string>
+    <dimen name="edify_recent_card_width">164dp</dimen>
+    <dimen name="edify_recent_search_spacing">12dp</dimen>
+</resources>

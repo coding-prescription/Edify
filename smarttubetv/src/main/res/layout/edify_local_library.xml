@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.leanback.widget.BrowseFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/grid_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:descendantFocusability="afterDescendants">
+
+    <LinearLayout
+        android:id="@+id/edify_local_header_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/edify_likes_collection"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="29"
+            android:gravity="start"
+            android:orientation="vertical">
+
+            <com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.EdifyLikesCover
+                android:id="@+id/edify_likes_cover"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:focusable="false"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/edify_local_liked_songs"
+                android:textColor="#FFFFFF"
+                android:fontFamily="sans-serif-medium"
+                android:textSize="25sp" />
+
+            <TextView
+                android:id="@+id/edify_likes_summary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:minLines="2"
+                android:textColor="@color/edify_glass_secondary"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/edify_likes_play"
+                    style="@style/EdifyLikesAction"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/edify_likes_play"
+                    android:drawableStart="@drawable/edify_likes_play_icon"
+                    android:textColor="#16202D"
+                    android:text="@string/edify_playlist_play" />
+
+                <Button
+                    android:id="@+id/edify_likes_shuffle"
+                    style="@style/EdifyLikesAction"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1.25"
+                    android:background="@drawable/edify_likes_action"
+                    android:drawableStart="@drawable/edify_likes_shuffle_icon"
+                    android:text="@string/edify_playlist_shuffle" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/edify_local_sort"
+                style="@style/EdifyLikesAction"
+                android:layout_width="match_parent"
+                android:layout_height="34dp"
+                android:layout_marginTop="7dp"
+                android:background="@drawable/edify_likes_action"
+                android:gravity="start|center_vertical"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="10dp"
+            android:layout_weight="71">
+
+            <FrameLayout
+                android:id="@+id/browse_grid_dock"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <LinearLayout
+                android:id="@+id/edify_local_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="@string/edify_local_likes_empty"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp" />
+
+                <Button
+                    android:id="@+id/edify_local_empty_search"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/edify_local_song_focus"
+                    android:nextFocusUp="@id/edify_local_sort"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="@string/action_search"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+</androidx.leanback.widget.BrowseFrameLayout>

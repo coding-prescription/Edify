@@ -1,0 +1,32 @@
+<resources>
+    <style name="EdifyLikesAction">
+        <item name="android:ellipsize">end</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <string name="edify_likes_summary">%1$s · %2$s</string>
+    <string name="edify_likes_approximate_duration">~%1$s</string>
+    <string name="edify_likes_runtime_summary">%1$s · %2$s of music</string>
+    <plurals name="edify_likes_duration_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <string name="edify_likes_duration_hours_minutes">%1$s %2$d min</string>
+    <string name="edify_likes_duration_minutes">%1$d min</string>
+    <string name="edify_likes_duration_seconds">%1$d sec</string>
+    <string name="edify_likes_current_track">Current track</string>
+    <plurals name="edify_likes_song_count">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <string name="edify_move_like">↑ ↓ Move song\nOK to save · Back to cancel</string>
+    <string name="edify_custom_likes">Custom order</string>
+</resources>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/edify_playlist_toolbar"
+    android:layout_width="match_parent"
+    android:layout_height="72dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="28dp"
+    android:paddingEnd="28dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/edify_gallery_heading"
+            android:textColor="#FFFFFF"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/edify_playlist_catalog_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="@color/edify_glass_secondary" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/edify_playlist_modify"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/edify_gallery_modify"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:text="@string/edify_gallery_modify"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF" />
+    <Button
+        android:id="@+id/edify_playlist_sort"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:background="@drawable/edify_likes_action"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF" />
+</LinearLayout>
